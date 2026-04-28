@@ -1,0 +1,703 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MCL — Shop{% endblock %}
+{% block content %}
+<section class="shop-wrap">
+  <header class="shop-header">
+    <h1 class="shop-title">
+      {% if gender == 'women' %}Women's Collection{% else %}Men's Collection{% endif %}
+    </h1>
+    <p class="shop-subtitle">Exclusive Heritage Selection</p>
+  </header>
+
+  <div class="shop-toolbar">
+    <div class="shop-search">
+      <span class="shop-search__icon">🔍</span>
+      <input id="searchInput" type="text" placeholder="Search products..." value="{{ q }}" class="shop-input">
+    </div>
+
+    <div class="shop-tags" id="tagBtns">
+      {% for tag in tags %}
+      <button
+        class="ftag {% if active_tag == tag or tag == 'all' and not active_tag %}active{% endif %}"
+        data-tag="{{ tag }}"
+        type="button">
+        {{ tag|title }}
+      </button>
+      {% endfor %}
+    </div>
+
+    <select id="sortSel" class="shop-sort">
+      <option value="default">Default</option>
+      <option value="low">Price: Low → High</option>
+      <option value="high">Price: High → Low</option>
+    </select>
+  </div>
+
+  <div id="productGrid" class="shop-grid" data-max-visible="12">
+
+    {% for p in items %}
+    <article
+      class="pcard"
+      data-price="{{ p.price }}"
+      data-tag="{{ p.tag }}"
+      data-search="{{ p.name|lower }} {{ p.tag|lower }}">
+      <div class="pcard__media">
+        <img src="{% static p.img %}" alt="{{ p.name }}" class="pcard__img">
+      </div>
+      <div class="pcard__body">
+        <span class="pcard__tag">{{ p.tag }}</span>
+        <div class="pcard__top">
+          <h2 class="pcard__title">{{ p.name }}</h2>
+          <span class="pcard__price">€{{ p.price }}</span>
+        </div>
+        {% if p.description %}
+        <p class="pcard__desc">{{ p.description|truncatewords:10 }}</p>
+        {% endif %}
+        <div class="pcard__bottom">
+          <form action="{% url 'cart_add' p.product_id %}" method="post" class="product-form">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'shop' %}">
+            <select name="size" class="size-select" required>
+              <option value="" disabled selected>Choose size</option>
+              {% for size in p.get_sizes %}
+              <option value="{{ size }}">{{ size }}</option>
+              {% endfor %}
+            </select>
+            <button class="add-btn" type="submit">ADD TO BAG</button>
+          </form>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+
+    {# Дерекқор бос болса — статикалық 12 карточка көрсетіледі #}
+
+    <article class="pcard" data-price="115" data-tag="Traditional" data-search="sky blue deel traditional">
+      <div class="pcard__media"><img src="{% static 'img/a1_men.jpg' %}" alt="Sky Blue Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Traditional</span>
+        <div class="pcard__top"><h2 class="pcard__title">Sky Blue Deel</h2><span class="pcard__price">€115</span></div>
+        <p class="pcard__desc">Traditional sky blue deel representing the vast Mongolian steppe.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="130" data-tag="Traditional" data-search="dark wool deel traditional">
+      <div class="pcard__media"><img src="{% static 'img/men.jpg' %}" alt="Dark Wool Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Traditional</span>
+        <div class="pcard__top"><h2 class="pcard__title">Dark Wool Deel</h2><span class="pcard__price">€130</span></div>
+        <p class="pcard__desc">Heavy wool deel for enduring the harsh nomadic winters.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="140" data-tag="Ceremony" data-search="golden trim deel ceremony">
+      <div class="pcard__media"><img src="{% static 'img/b1_men.jpg' %}" alt="Golden Trim Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Ceremony</span>
+        <div class="pcard__top"><h2 class="pcard__title">Golden Trim Deel</h2><span class="pcard__price">€140</span></div>
+        <p class="pcard__desc">Ceremonial deel adorned with golden embroidery and trim.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="108" data-tag="Modern" data-search="modern mens deel modern">
+      <div class="pcard__media"><img src="{% static 'img/c1_men.jpg' %}" alt="Modern Men's Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Modern</span>
+        <div class="pcard__top"><h2 class="pcard__title">Modern Men's Deel</h2><span class="pcard__price">€108</span></div>
+        <p class="pcard__desc">Sleek modern cut for the contemporary Mongolian gentleman.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="95" data-tag="Accessory" data-search="classic belt set accessory">
+      <div class="pcard__media"><img src="{% static 'img/c3_men.jpg' %}" alt="Classic Belt Set" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Accessory</span>
+        <div class="pcard__top"><h2 class="pcard__title">Classic Belt Set</h2><span class="pcard__price">€95</span></div>
+        <p class="pcard__desc">Premium leather belt set, the perfect complement to any deel.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="160" data-tag="Winter" data-search="winter warrior deel winter">
+      <div class="pcard__media"><img src="{% static 'img/d1_men.jpg' %}" alt="Winter Warrior Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Winter</span>
+        <div class="pcard__top"><h2 class="pcard__title">Winter Warrior Deel</h2><span class="pcard__price">€160</span></div>
+        <p class="pcard__desc">Extra thick wool deel crafted for the coldest Mongolian winters.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="125" data-tag="Classic" data-search="noble black deel classic">
+      <div class="pcard__media"><img src="{% static 'img/a2_men.jpg' %}" alt="Noble Black Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Classic</span>
+        <div class="pcard__top"><h2 class="pcard__title">Noble Black Deel</h2><span class="pcard__price">€125</span></div>
+        <p class="pcard__desc">Refined black deel with subtle embroidery, perfect for formal events.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="135" data-tag="Traditional" data-search="heritage brown deel traditional">
+      <div class="pcard__media"><img src="{% static 'img/a3_men.jpg' %}" alt="Heritage Brown Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Traditional</span>
+        <div class="pcard__top"><h2 class="pcard__title">Heritage Brown Deel</h2><span class="pcard__price">€135</span></div>
+        <p class="pcard__desc">Earthy toned deel inspired by the ancient nomadic traditions.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="145" data-tag="Ceremony" data-search="royal ceremony deel ceremony">
+      <div class="pcard__media"><img src="{% static 'img/b2_men.jpg' %}" alt="Royal Ceremony Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Ceremony</span>
+        <div class="pcard__top"><h2 class="pcard__title">Royal Ceremony Deel</h2><span class="pcard__price">€145</span></div>
+        <p class="pcard__desc">Majestic ceremonial deel with intricate hand-stitched patterns.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="118" data-tag="Modern" data-search="slate modern deel modern">
+      <div class="pcard__media"><img src="{% static 'img/b3_men.jpg' %}" alt="Slate Modern Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Modern</span>
+        <div class="pcard__top"><h2 class="pcard__title">Slate Modern Deel</h2><span class="pcard__price">€118</span></div>
+        <p class="pcard__desc">Contemporary slate-grey deel blending tradition with urban style.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="155" data-tag="Winter" data-search="frost winter deel winter">
+      <div class="pcard__media"><img src="{% static 'img/d2_men.jpg' %}" alt="Frost Winter Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Winter</span>
+        <div class="pcard__top"><h2 class="pcard__title">Frost Winter Deel</h2><span class="pcard__price">€155</span></div>
+        <p class="pcard__desc">Double-lined wool deel designed for extreme cold weather conditions.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    <article class="pcard" data-price="112" data-tag="Classic" data-search="dusk classic deel classic">
+      <div class="pcard__media"><img src="{% static 'img/d3_men.jpg' %}" alt="Dusk Classic Deel" class="pcard__img"></div>
+      <div class="pcard__body">
+        <span class="pcard__tag">Classic</span>
+        <div class="pcard__top"><h2 class="pcard__title">Dusk Classic Deel</h2><span class="pcard__price">€112</span></div>
+        <p class="pcard__desc">A timeless classic cut deel suited for both daily wear and occasions.</p>
+        <div class="pcard__bottom"><div class="product-form">
+          <select class="size-select"><option value="" disabled selected>Choose size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+          <button class="add-btn">ADD TO BAG</button>
+        </div></div>
+      </div>
+    </article>
+
+    {% endfor %}
+  </div>
+
+  <div id="noResults" class="shop-empty" style="display:none;">No items match your filter.</div>
+  <div id="paginationControls" class="shop-pagination"></div>
+</section>
+
+<style>
+  .shop-wrap {
+    padding: 40px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .shop-header {
+    margin-bottom: 36px;
+  }
+
+  .shop-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.4rem;
+    margin: 0 0 8px;
+    color: var(--text-main);
+  }
+
+  .shop-subtitle {
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 0.72rem;
+  }
+
+  .shop-toolbar {
+    background: var(--bg-card);
+    backdrop-filter: blur(15px);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 18px 22px;
+    margin-bottom: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 92px;
+    z-index: 100;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.10);
+  }
+
+  .shop-search {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .shop-search__icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: .45;
+  }
+
+  .shop-input,
+  .shop-sort,
+  .size-select {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--chip-border);
+    background: var(--chip-bg);
+    color: var(--text-main);
+    outline: none;
+    font-size: .95rem;
+  }
+
+  .shop-input {
+    padding-left: 38px;
+  }
+
+  .shop-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .shop-sort {
+    width: auto;
+    min-width: 180px;
+    cursor: pointer;
+  }
+
+  .shop-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+
+  /* Pagination controls */
+  .shop-pagination {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 40px;
+    flex-wrap: wrap;
+  }
+
+  .page-btn {
+    padding: 10px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--chip-border);
+    background: var(--chip-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: 0.25s;
+  }
+
+  .page-btn:hover,
+  .page-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .page-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .pcard {
+    background: var(--bg-card);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-color);
+    transition: .3s;
+  }
+
+  .pcard__media {
+    height: 300px;
+    background: var(--bg-body);
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pcard__img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    transition: .4s;
+  }
+
+  .pcard__body {
+    padding: 18px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pcard__tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+  }
+
+  .pcard__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    gap: 14px;
+  }
+
+  .pcard__title {
+    font-size: 1.05rem;
+    margin: 0;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .pcard__price {
+    font-weight: 800;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .pcard__desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .pcard__bottom {
+    margin-top: auto;
+  }
+
+  .product-form {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .size-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  .size-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    cursor: pointer;
+    font-weight: 600;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-main) 50%),
+                      linear-gradient(135deg, var(--text-main) 50%, transparent 50%);
+    background-position: calc(100% - 22px) calc(50% - 3px),
+                         calc(100% - 14px) calc(50% - 3px);
+    background-size: 8px 8px, 8px 8px;
+    background-repeat: no-repeat;
+    padding-right: 42px;
+  }
+
+  .size-select:invalid {
+    color: var(--text-muted);
+  }
+
+  .size-select option {
+    color: #111;
+  }
+
+  .shop-empty {
+    text-align: center;
+    padding: 80px 0;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    grid-column: 1 / -1;
+  }
+
+  .ftag {
+    padding: 8px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--chip-border);
+    background: var(--chip-bg);
+    color: var(--text-main);
+    cursor: pointer;
+    font-size: 0.83rem;
+    font-weight: 600;
+    transition: 0.25s;
+  }
+
+  .ftag:hover,
+  .ftag.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--text-main);
+    color: var(--bg-body);
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: 0.3s;
+  }
+
+  .add-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  .pcard:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 14px 34px rgba(0,0,0,0.16);
+  }
+
+  .pcard:hover img {
+    transform: scale(1.04);
+  }
+
+  /* Tablet: 2 columns */
+  @media (max-width: 1024px) {
+    .shop-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+  }
+
+  /* Mobile: 1 column */
+  @media (max-width: 640px) {
+    .shop-wrap {
+      padding: 20px 12px;
+    }
+
+    .shop-title {
+      font-size: 1.6rem;
+    }
+
+    .shop-toolbar {
+      top: 60px;
+      padding: 12px;
+      gap: 10px;
+      border-radius: 14px;
+    }
+
+    .shop-search {
+      min-width: 100%;
+    }
+
+    .shop-sort {
+      width: 100%;
+    }
+
+    .shop-tags {
+      width: 100%;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .shop-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .pcard__media {
+      height: 200px;
+      padding: 12px;
+    }
+
+    .pcard__body {
+      padding: 12px;
+    }
+
+    .pcard__title {
+      font-size: 0.9rem;
+    }
+
+    .add-btn {
+      padding: 11px 10px;
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .shop-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const search = document.getElementById('searchInput');
+  const tags = document.querySelectorAll('.ftag');
+  const sort = document.getElementById('sortSel');
+  const grid = document.getElementById('productGrid');
+  const cards = [...document.querySelectorAll('.pcard')];
+  const noResults = document.getElementById('noResults');
+  const pagination = document.getElementById('paginationControls');
+
+  const PER_PAGE = 12; // 4 columns × 3 rows
+  let activeTag = 'all';
+  let currentPage = 1;
+  let filtered = [];
+
+  function applyFilters() {
+    const q = search.value.toLowerCase().trim();
+    const s = sort.value;
+
+    filtered = cards.filter(card => {
+      const matchesSearch = card.dataset.search.includes(q);
+      const matchesTag = activeTag === 'all' || card.dataset.tag === activeTag;
+      return matchesSearch && matchesTag;
+    });
+
+    if (s === 'low') {
+      filtered.sort((a, b) => +a.dataset.price - +b.dataset.price);
+    } else if (s === 'high') {
+      filtered.sort((a, b) => +b.dataset.price - +a.dataset.price);
+    }
+
+    currentPage = 1;
+    render();
+  }
+
+  function render() {
+    const totalPages = Math.ceil(filtered.length / PER_PAGE);
+    const start = (currentPage - 1) * PER_PAGE;
+    const end = start + PER_PAGE;
+    const pageItems = filtered.slice(start, end);
+
+    grid.innerHTML = '';
+
+    if (pageItems.length > 0) {
+      pageItems.forEach(card => {
+        card.style.display = 'flex';
+        grid.appendChild(card);
+      });
+      noResults.style.display = 'none';
+    } else {
+      noResults.style.display = 'block';
+    }
+
+    // Pagination buttons
+    pagination.innerHTML = '';
+    if (totalPages > 1) {
+      const prevBtn = document.createElement('button');
+      prevBtn.className = 'page-btn';
+      prevBtn.textContent = '← Алдыңғы';
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.addEventListener('click', () => { currentPage--; render(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+      pagination.appendChild(prevBtn);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (i === currentPage ? ' active' : '');
+        btn.textContent = i;
+        btn.addEventListener('click', () => { currentPage = i; render(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+        pagination.appendChild(btn);
+      }
+
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'page-btn';
+      nextBtn.textContent = 'Келесі →';
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.addEventListener('click', () => { currentPage++; render(); window.scrollTo({top: 0, behavior: 'smooth'}); });
+      pagination.appendChild(nextBtn);
+    }
+  }
+
+  // Initial load — show all
+  filtered = [...cards];
+  render();
+
+  search.addEventListener('input', applyFilters);
+  sort.addEventListener('change', applyFilters);
+
+  tags.forEach(btn => {
+    btn.addEventListener('click', function () {
+      tags.forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+      activeTag = this.dataset.tag;
+      applyFilters();
+    });
+  });
+});
+</script>
+{% endblock %}

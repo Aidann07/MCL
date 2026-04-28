@@ -1,0 +1,709 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MCL — Fashion Quiz{% endblock %}
+{% block head %}
+<style>
+  .quiz-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+  }
+
+  .quiz-header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .quiz-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0 0 12px;
+    color: var(--text-main);
+  }
+
+  .quiz-header p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .qpb-wrap {
+    margin-bottom: 36px;
+  }
+  .qpb-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+  .qpb-track {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--chip-border);
+    overflow: hidden;
+  }
+  .qpb-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), #7c3aed);
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── QUESTION CARD ── */
+  .qcard {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 36px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+    animation: fadeUp 0.35s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(14px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .qtype-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    background: rgba(109,40,217,0.1);
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 18px;
+  }
+
+  .q-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.55;
+    margin: 0 0 28px;
+  }
+
+  /* ── OPTION TYPES ── */
+  .opts-grid { display: grid; gap: 10px; }
+
+  .opt-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border: 2px solid var(--chip-border);
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 15px;
+    color: var(--text-main);
+    background: var(--bg-body);
+    transition: border-color 0.18s, background 0.18s, transform 0.15s;
+    user-select: none;
+  }
+  .opt-row:hover { border-color: var(--accent); transform: translateX(4px); }
+  .opt-row.selected { border-color: var(--accent); background: rgba(109,40,217,0.08); }
+  .opt-row.correct  { border-color: #10b981; background: rgba(16,185,129,0.1); }
+  .opt-row.wrong    { border-color: #ef4444; background: rgba(239,68,68,0.08); }
+  [data-theme="dark"] .opt-row.correct { background: rgba(16,185,129,0.15); }
+  [data-theme="dark"] .opt-row.wrong   { background: rgba(239,68,68,0.12); }
+
+  .opt-row input[type="radio"],
+  .opt-row input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* True / False */
+  .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tf-btn {
+    padding: 18px;
+    border-radius: 14px;
+    border: 2px solid var(--chip-border);
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--bg-body);
+    color: var(--text-main);
+    text-align: center;
+    transition: all 0.18s;
+  }
+  .tf-btn:hover { border-color: var(--accent); }
+  .tf-btn.selected { border-color: var(--accent); background: rgba(109,40,217,0.1); }
+  .tf-btn.correct  { border-color: #10b981; background: rgba(16,185,129,0.12); }
+  .tf-btn.wrong    { border-color: #ef4444; background: rgba(239,68,68,0.1); }
+
+  /* Dropdown */
+  .q-select {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 2px solid var(--chip-border);
+    background: var(--bg-body);
+    color: var(--text-main);
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236d28d9' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+  }
+  .q-select:focus { border-color: var(--accent); }
+
+  /* Range */
+  .range-wrap { padding: 8px 0; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+  .q-range { width: 100%; accent-color: var(--accent); height: 6px; cursor: pointer; }
+  .range-val-display {
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-top: 12px;
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* Text input */
+  .q-input {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 2px solid var(--chip-border);
+    background: var(--bg-body);
+    color: var(--text-main);
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    outline: none;
+  }
+  .q-input:focus { border-color: var(--accent); }
+
+  /* Stars */
+  .stars-wrap { display: flex; gap: 10px; justify-content: center; padding: 10px 0; }
+  .q-star { font-size: 40px; cursor: pointer; color: var(--chip-border); transition: color 0.15s, transform 0.15s; }
+  .q-star:hover, .q-star.lit { color: #f59e0b; transform: scale(1.1); }
+
+  /* Emoji / Image pick */
+  .emoji-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .emoji-opt {
+    border: 2px solid var(--chip-border);
+    border-radius: 18px;
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg-body);
+    transition: all 0.18s;
+  }
+  .emoji-opt:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .emoji-opt.selected { border-color: var(--accent); background: rgba(109,40,217,0.09); }
+  .emoji-opt.correct  { border-color: #10b981; background: rgba(16,185,129,0.1); }
+  .emoji-opt.wrong    { border-color: #ef4444; background: rgba(239,68,68,0.08); }
+  .emoji-opt .big-emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+  .emoji-opt .opt-label { font-size: 13px; color: var(--text-main); font-weight: 600; }
+
+  /* Drag rank */
+  .rank-list { display: grid; gap: 8px; list-style: none; padding: 0; margin: 0; }
+  .rank-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 2px solid var(--chip-border);
+    background: var(--bg-body);
+    cursor: grab;
+    font-size: 15px;
+    color: var(--text-main);
+    user-select: none;
+    transition: box-shadow 0.15s, opacity 0.15s;
+  }
+  .rank-item:active { cursor: grabbing; }
+  .rank-item.dragging { opacity: 0.45; box-shadow: 0 12px 30px rgba(0,0,0,0.18); }
+  .rank-num { font-weight: 800; color: var(--accent); min-width: 24px; font-size: 17px; }
+  .drag-handle { color: var(--text-muted); font-size: 18px; margin-left: auto; }
+
+  /* ── FEEDBACK ── */
+  .q-feedback {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  .q-feedback.show { display: flex; }
+  .q-feedback.ok  { background: rgba(16,185,129,0.12); color: #065f46; border: 1px solid rgba(16,185,129,0.25); }
+  .q-feedback.err { background: rgba(239,68,68,0.1);   color: #991b1b; border: 1px solid rgba(239,68,68,0.2); }
+  [data-theme="dark"] .q-feedback.ok  { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+  [data-theme="dark"] .q-feedback.err { background: rgba(239,68,68,0.15);  color: #fca5a5; }
+
+  /* ── NAV BUTTONS ── */
+  .q-nav { display: flex; gap: 12px; margin-top: 28px; }
+  .q-btn {
+    padding: 14px 28px;
+    border-radius: 14px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .q-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+  .q-btn-primary { background: linear-gradient(135deg, var(--accent), #7c3aed); color: #fff; flex: 1; }
+  .q-btn-secondary { background: var(--chip-bg); color: var(--text-main); border: 1px solid var(--chip-border); }
+
+  /* ── RESULT PAGE ── */
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 48px 36px;
+    text-align: center;
+    animation: fadeUp 0.5s ease;
+  }
+  .result-trophy { font-size: 72px; line-height: 1; margin-bottom: 16px; }
+  .result-score  { font-size: 3.5rem; font-weight: 800; color: var(--accent); font-family: 'Playfair Display', serif; }
+  .result-label  { font-size: 1rem; color: var(--text-muted); margin: 8px 0 32px; }
+  .result-bar-wrap { background: var(--chip-border); border-radius: 99px; height: 10px; overflow: hidden; margin-bottom: 40px; }
+  .result-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), #7c3aed); transition: width 1s cubic-bezier(.4,0,.2,1); }
+  .result-list { display: grid; gap: 8px; text-align: left; }
+  .result-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .result-item.ok  { background: rgba(16,185,129,0.1);  color: #065f46; }
+  .result-item.err { background: rgba(239,68,68,0.08);  color: #991b1b; }
+  [data-theme="dark"] .result-item.ok  { background: rgba(16,185,129,0.17); color: #6ee7b7; }
+  [data-theme="dark"] .result-item.err { background: rgba(239,68,68,0.14);  color: #fca5a5; }
+  .result-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .result-actions { display: flex; gap: 12px; justify-content: center; margin-top: 32px; flex-wrap: wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="quiz-page">
+
+  <!-- HEADER -->
+  <div class="quiz-header">
+    <h1>🎯 MCL Fashion Quiz</h1>
+    <p>How well do you know our brand?</p>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="qpb-wrap" id="pbWrap">
+    <div class="qpb-meta">
+      <span id="pbLabel">Question 1 / 10</span>
+      <span id="pbPct">0%</span>
+    </div>
+    <div class="qpb-track"><div class="qpb-fill" id="pbFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- QUESTION CONTAINER -->
+  <div id="quizContainer"></div>
+
+</div>
+
+<script>
+const QUESTIONS = [
+  {
+    type: 'radio',
+    badge: '📻 Single choice',
+    q: 'Which country did the MCL brand originate from?',
+    opts: ['Kazakhstan', 'Mongolia', 'China', 'Japan'],
+    answer: 1,
+    explanation: '✦ MCL — Mongolian Luxury Couture, Mongoliaдан шыққан luxury бренд.'
+  },
+  {
+    type: 'checkbox',
+    badge: '☑️ Multiple choice',
+    q: 'Select the categories available in the MCL store:',
+    opts: ['Traditional', 'Modern', 'Sports', 'Ceremony'],
+    answers: [0, 1, 3],
+    explanation: '✦ "Sports" is not included — the store has Traditional, Modern, Ceremony, Classic, Winter, and Accessory.'
+  },
+  {
+    type: 'truefalse',
+    badge: '⚡ True / False',
+    q: 'The MCL website includes an AI chatbot with voice input.',
+    answer: true,
+    explanation: '✦ Yes! The MCL AI Chatbot supports voice interaction through the 🎤 microphone.'
+  },
+  {
+    type: 'dropdown',
+    badge: '📋 Select from list',
+    q: 'What is MCL’s main accent brand color?',
+    opts: ['Red #ef4444', 'Purple #6d28d9', 'Green #10b981', 'Yellow #f59e0b'],
+    answer: 1,
+    explanation: '✦ MCL’s signature accent color is deep purple (Deep Purple #6d28d9).'
+  },
+  {
+    type: 'range',
+    badge: '🎚️ Slider',
+    q: 'What is the approximate lowest product price in the MCL store (€)?',
+    min: 0, max: 300, step: 5,
+    answer: 95, tolerance: 30,
+    explanation: '✦ The lowest-priced MCL item is about €95 (Classic Belt Set).'
+  },
+  {
+    type: 'text',
+    badge: '✍️ Written answer',
+    q: 'Write the full meaning of the abbreviation “MCL” in English:',
+    answer: 'mongolian luxury couture',
+    explanation: '✦ MCL = Mongolian Luxury Couture'
+  },
+  {
+    type: 'stars',
+    badge: '⭐ Star rating',
+    q: 'Give your personal rating for the MCL website design:',
+    answer: null,
+    explanation: '✦ Thank you! This is your personal opinion, so every rating is accepted.'
+  },
+  {
+    type: 'imgpick',
+    badge: '🖼️ Image choice',
+    q: 'Find the symbol used in the MCL logo:',
+    opts: [
+      { emoji: '✦', label: 'Sparkle' },
+      { emoji: '♦', label: 'Diamond' },
+      { emoji: '★', label: 'Star' },
+      { emoji: '⬡', label: 'Hexagon' }
+    ],
+    answer: 0,
+    explanation: '✦ The MCL logo uses the ✦ sparkle symbol.'
+  },
+  {
+    type: 'rank',
+    badge: '↕️ Ranking (drag)',
+    q: 'Rank the MCL website sections by importance:',
+    items: ['Cart 🛒', 'Profile 👤', 'Shop 🛍️', 'Home 🏠'],
+    answer: [3, 2, 0, 1],
+    explanation: '✦ Suggested order: Home → Shop → Cart → Profile'
+  },
+  {
+    type: 'hotspot',
+    badge: '🎯 Spot the icon',
+    q: 'Which emoji is used for the “Sepet / Cart” button in the navigation menu?',
+    opts: ['🛍️', '👜', '👤', '☰'],
+    answer: 1,
+    explanation: '✦ The Cart button is marked with the 👜 bag emoji.'
+  }
+];
+
+let cur = 0;
+let answers = new Array(QUESTIONS.length).fill(null);
+let answered = new Array(QUESTIONS.length).fill(false);
+let done = false;
+
+const container = document.getElementById('quizContainer');
+const pbFill = document.getElementById('pbFill');
+const pbLabel = document.getElementById('pbLabel');
+const pbPct = document.getElementById('pbPct');
+
+function updateProgress() {
+  const pct = Math.round((cur / QUESTIONS.length) * 100);
+  pbFill.style.width = pct + '%';
+  pbLabel.textContent = done ? 'Completed!' : `Question ${cur + 1} / ${QUESTIONS.length}`;
+  pbPct.textContent = pct + '%';
+}
+
+function render() {
+  if (done) { renderResult(); return; }
+  updateProgress();
+  const q = QUESTIONS[cur];
+  let html = `
+    <div class="qcard">
+      <div class="qtype-badge">${q.badge}</div>
+      <p class="q-text">${cur + 1}. ${q.q}</p>
+      <div id="qOpts">${buildOpts(q)}</div>
+      <div class="q-feedback" id="qFeedback"></div>
+      <div class="q-nav">
+        ${cur > 0 ? `<button class="q-btn q-btn-secondary" id="qPrev">← Back</button>` : ''}
+        ${cur < QUESTIONS.length - 1
+          ? `<button class="q-btn q-btn-primary" id="qNext">Next →</button>`
+          : `<button class="q-btn q-btn-primary" id="qSubmit">✅ View results</button>`
+        }
+      </div>
+    </div>`;
+  container.innerHTML = html;
+  attachListeners(q);
+  restoreAnswer(q);
+
+  document.getElementById('qPrev')?.addEventListener('click', () => { save(q); cur--; render(); });
+  document.getElementById('qNext')?.addEventListener('click', () => {
+    save(q);
+    if (!answered[cur]) showFeedback(q);
+    else { cur++; render(); }
+  });
+  document.getElementById('qSubmit')?.addEventListener('click', () => {
+    save(q);
+    done = true; render();
+  });
+}
+
+function buildOpts(q) {
+  if (q.type === 'radio')
+    return `<div class="opts-grid">` + q.opts.map((o, i) =>
+      `<label class="opt-row" data-i="${i}">
+        <input type="radio" name="qr" value="${i}"> ${o}
+      </label>`).join('') + `</div>`;
+
+  if (q.type === 'checkbox')
+    return `<div class="opts-grid">` + q.opts.map((o, i) =>
+      `<label class="opt-row" data-i="${i}">
+        <input type="checkbox" data-i="${i}"> ${o}
+      </label>`).join('') + `</div>`;
+
+  if (q.type === 'truefalse')
+    return `<div class="tf-grid">
+      <button class="tf-btn" data-val="true">✅ True</button>
+      <button class="tf-btn" data-val="false">❌ False</button>
+    </div>`;
+
+  if (q.type === 'dropdown')
+    return `<select class="q-select">
+      <option value="">— Select —</option>
+      ${q.opts.map((o, i) => `<option value="${i}">${o}</option>`).join('')}
+    </select>`;
+
+  if (q.type === 'range')
+    return `<div class="range-wrap">
+      <div class="range-labels"><span>€${q.min}</span><span>€${q.max}</span></div>
+      <input type="range" class="q-range" id="qRange" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.min}">
+      <div class="range-val-display" id="rangeDisp">€${q.min}</div>
+    </div>`;
+
+  if (q.type === 'text')
+    return `<input type="text" class="q-input" id="qText" placeholder="Type your answer...">`;
+
+  if (q.type === 'stars')
+    return `<div class="stars-wrap" id="qStars">
+      ${[1,2,3,4,5].map(n => `<span class="q-star" data-n="${n}">★</span>`).join('')}
+    </div>`;
+
+  if (q.type === 'imgpick')
+    return `<div class="emoji-grid">
+      ${q.opts.map((o, i) => `<div class="emoji-opt" data-i="${i}">
+        <span class="big-emoji">${o.emoji}</span>
+        <span class="opt-label">${o.label}</span>
+      </div>`).join('')}
+    </div>`;
+
+  if (q.type === 'rank')
+    return `<ul class="rank-list" id="qRank">
+      ${q.items.map((item, i) => `<li class="rank-item" draggable="true" data-orig="${i}">
+        <span class="rank-num">${i + 1}</span>
+        <span>${item}</span>
+        <span class="drag-handle">⠿</span>
+      </li>`).join('')}
+    </ul>`;
+
+  if (q.type === 'hotspot')
+    return `<div class="emoji-grid">
+      ${q.opts.map((o, i) => `<div class="emoji-opt" data-i="${i}">
+        <span class="big-emoji">${o}</span>
+      </div>`).join('')}
+    </div>`;
+
+  return '';
+}
+
+function attachListeners(q) {
+  if (q.type === 'range') {
+    const r = document.getElementById('qRange');
+    const d = document.getElementById('rangeDisp');
+    r?.addEventListener('input', () => { d.textContent = '€' + r.value; });
+  }
+  if (q.type === 'stars') {
+    const stars = [...document.querySelectorAll('.q-star')];
+    stars.forEach(s => {
+      s.addEventListener('mouseover', () => stars.forEach((x, i) => x.classList.toggle('lit', i <= +s.dataset.n - 1)));
+      s.addEventListener('mouseout', () => {
+        const a = answers[cur];
+        stars.forEach((x, i) => x.classList.toggle('lit', a && i < a));
+      });
+      s.addEventListener('click', () => { answers[cur] = +s.dataset.n; stars.forEach((x, i) => x.classList.toggle('lit', i < +s.dataset.n)); });
+    });
+  }
+  if (q.type === 'truefalse') {
+    document.querySelectorAll('.tf-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.tf-btn').forEach(x => x.classList.remove('selected'));
+      b.classList.add('selected');
+      answers[cur] = b.dataset.val === 'true';
+    }));
+  }
+  if (q.type === 'imgpick' || q.type === 'hotspot') {
+    document.querySelectorAll('.emoji-opt').forEach(el => el.addEventListener('click', () => {
+      document.querySelectorAll('.emoji-opt').forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+      answers[cur] = +el.dataset.i;
+    }));
+  }
+  if (q.type === 'rank') initDrag();
+}
+
+function initDrag() {
+  const list = document.getElementById('qRank');
+  if (!list) return;
+  let dragging = null;
+  list.querySelectorAll('.rank-item').forEach(item => {
+    item.addEventListener('dragstart', () => { dragging = item; setTimeout(() => item.classList.add('dragging'), 0); });
+    item.addEventListener('dragend', () => { item.classList.remove('dragging'); updateNums(); });
+    item.addEventListener('dragover', e => {
+      e.preventDefault();
+      const r = item.getBoundingClientRect();
+      if (e.clientY < r.top + r.height / 2) list.insertBefore(dragging, item);
+      else list.insertBefore(dragging, item.nextSibling);
+    });
+  });
+}
+
+function updateNums() {
+  document.querySelectorAll('.rank-item').forEach((el, i) => el.querySelector('.rank-num').textContent = i + 1);
+}
+
+function save(q) {
+  if (q.type === 'radio') { const r = document.querySelector('input[name="qr"]:checked'); answers[cur] = r ? +r.value : null; }
+  else if (q.type === 'checkbox') { answers[cur] = [...document.querySelectorAll('input[type="checkbox"]:checked')].map(x => +x.dataset.i); }
+  else if (q.type === 'dropdown') { const s = document.querySelector('.q-select'); answers[cur] = s && s.value !== '' ? +s.value : null; }
+  else if (q.type === 'range') { const r = document.getElementById('qRange'); answers[cur] = r ? +r.value : null; }
+  else if (q.type === 'text') { const t = document.getElementById('qText'); answers[cur] = t ? t.value.trim() : ''; }
+  else if (q.type === 'rank') { answers[cur] = [...document.querySelectorAll('.rank-item')].map(el => +el.dataset.orig); }
+}
+
+function restoreAnswer(q) {
+  const a = answers[cur];
+  if (a === null || a === undefined) return;
+  if (q.type === 'radio' && a !== null) { const r = document.querySelector(`input[name="qr"][value="${a}"]`); if (r) r.checked = true; }
+  if (q.type === 'checkbox' && Array.isArray(a)) { a.forEach(idx => { const cb = document.querySelector(`input[type="checkbox"][data-i="${idx}"]`); if (cb) cb.checked = true; }); }
+  if (q.type === 'dropdown' && a !== null) { const s = document.querySelector('.q-select'); if (s) s.value = String(a); }
+  if (q.type === 'range' && a !== null) { const r = document.getElementById('qRange'), d = document.getElementById('rangeDisp'); if (r) { r.value = a; if (d) d.textContent = '€' + a; } }
+  if (q.type === 'text') { const t = document.getElementById('qText'); if (t) t.value = a || ''; }
+  if (q.type === 'truefalse' && a !== null) { document.querySelectorAll('.tf-btn').forEach(b => { if ((b.dataset.val === 'true') === a) b.classList.add('selected'); }); }
+  if (q.type === 'stars' && a) { document.querySelectorAll('.q-star').forEach((s, i) => s.classList.toggle('lit', i < a)); }
+  if ((q.type === 'imgpick' || q.type === 'hotspot') && a !== null) { const el = document.querySelector(`.emoji-opt[data-i="${a}"]`); if (el) el.classList.add('selected'); }
+  if (answered[cur]) showFeedback(q, true);
+}
+
+function isCorrect(q, a) {
+  if (a === null || a === undefined) return false;
+  if (q.type === 'radio') return a === q.answer;
+  if (q.type === 'checkbox') return JSON.stringify([...a].sort()) === JSON.stringify([...q.answers].sort());
+  if (q.type === 'truefalse') return a === q.answer;
+  if (q.type === 'dropdown') return a === q.answer;
+  if (q.type === 'range') return Math.abs(a - q.answer) <= q.tolerance;
+  if (q.type === 'text') return a.toLowerCase().replace(/\s+/g, ' ').trim() === q.answer;
+  if (q.type === 'stars') return true;
+  if (q.type === 'imgpick') return a === q.answer;
+  if (q.type === 'rank') return JSON.stringify(a) === JSON.stringify(q.answer);
+  if (q.type === 'hotspot') return a === q.answer;
+  return false;
+}
+
+function showFeedback(q, silent = false) {
+  save(q);
+  const ok = isCorrect(q, answers[cur]);
+  answered[cur] = true;
+
+  const fb = document.getElementById('qFeedback');
+  if (fb) {
+    fb.className = 'q-feedback show ' + (ok ? 'ok' : 'err');
+    fb.innerHTML = `<span>${ok ? '✅' : '❌'}</span><span>${q.explanation}</span>`;
+  }
+
+  if (!silent) highlightOpts(q, ok);
+}
+
+function highlightOpts(q, ok) {
+  if (q.type === 'radio') {
+    document.querySelectorAll('.opt-row').forEach((el, i) => {
+      if (i === q.answer) el.classList.add('correct');
+      else if (i === answers[cur] && i !== q.answer) el.classList.add('wrong');
+    });
+  }
+  if (q.type === 'checkbox') {
+    document.querySelectorAll('.opt-row').forEach((el, i) => {
+      const isCorrectOpt = q.answers.includes(i);
+      const isChosen = Array.isArray(answers[cur]) && answers[cur].includes(i);
+      if (isCorrectOpt) el.classList.add('correct');
+      else if (isChosen) el.classList.add('wrong');
+    });
+  }
+  if (q.type === 'truefalse') {
+    document.querySelectorAll('.tf-btn').forEach(b => {
+      const bval = b.dataset.val === 'true';
+      if (bval === q.answer) b.classList.add('correct');
+      else if (bval === answers[cur]) b.classList.add('wrong');
+    });
+  }
+  if (q.type === 'imgpick' || q.type === 'hotspot') {
+    document.querySelectorAll('.emoji-opt').forEach((el, i) => {
+      if (i === q.answer) el.classList.add('correct');
+      else if (i === answers[cur] && i !== q.answer) el.classList.add('wrong');
+    });
+  }
+}
+
+function renderResult() {
+  document.getElementById('pbWrap').style.display = 'none';
+  let correct = 0;
+  QUESTIONS.forEach((q, i) => { if (isCorrect(q, answers[i])) correct++; });
+  const pct = Math.round(correct / QUESTIONS.length * 100);
+  const trophy = pct >= 90 ? '🏆' : pct >= 70 ? '🥈' : pct >= 50 ? '👍' : '💪';
+  const msg = pct >= 90 ? 'Excellent! You are an MCL expert!' : pct >= 70 ? 'Great! You know the brand well!' : pct >= 50 ? 'Not bad — keep going!' : 'Try exploring the brand in more depth!';
+
+  const detail = QUESTIONS.map((q, i) => {
+    const ok = isCorrect(q, answers[i]);
+    return `<div class="result-item ${ok ? 'ok' : 'err'}">
+      <span class="result-icon">${ok ? '✅' : '❌'}</span>
+      <div><strong>Question ${i + 1}:</strong> ${q.explanation}</div>
+    </div>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="result-card">
+      <div class="result-trophy">${trophy}</div>
+      <div class="result-score">${correct} / ${QUESTIONS.length}</div>
+      <div class="result-label">${pct}% correct · ${msg}</div>
+      <div class="result-bar-wrap">
+        <div class="result-bar-fill" id="rBar" style="width:0%"></div>
+      </div>
+      <div class="result-list">${detail}</div>
+      <div class="result-actions">
+        <button class="q-btn q-btn-secondary" id="rRetry">🔄 Retry</button>
+        <a href="{% url 'shop' %}" class="q-btn q-btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">🛍️ Back to shop</a>
+      </div>
+    </div>`;
+
+  setTimeout(() => { document.getElementById('rBar').style.width = pct + '%'; }, 100);
+  document.getElementById('rRetry')?.addEventListener('click', () => {
+    cur = 0;
+    answers = new Array(QUESTIONS.length).fill(null);
+    answered = new Array(QUESTIONS.length).fill(false);
+    done = false;
+    document.getElementById('pbWrap').style.display = 'block';
+    render();
+  });
+}
+
+// Boot
+render();
+</script>
+{% endblock %}

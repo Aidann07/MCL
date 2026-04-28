@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MCL — Women's Collection{% endblock %}
+{% block content %}
+<style>
+  .hero-container{position:relative;width:100%;height:80vh;overflow:hidden;background:#000;}
+  .hero-video{width:100%;height:100%;object-fit:cover;position:absolute;}
+  .video-controls{position:absolute;bottom:20px;right:20px;z-index:10;display:flex;gap:10px;}
+  .control-btn{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.2);backdrop-filter:blur(5px);border:1px solid rgba(255,255,255,0.3);color:white;cursor:pointer;display:grid;place-items:center;}
+  .arrivals-section{padding:60px 20px;background:var(--bg-body);transition:background-color .3s;}
+  .section-title{text-align:center;margin-bottom:35px;font-family:'Playfair Display',serif;font-size:36px;color:var(--text-main);transition:color .3s;}
+  .carousel-viewport{width:100%;height:500px;overflow:hidden;border-radius:20px;}
+  .carousel-track{display:flex;width:100%;height:100%;transition:transform 1.2s cubic-bezier(0.65,0,0.35,1);}
+  .carousel-group{min-width:100%;height:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:10px;box-sizing:border-box;}
+  .arrival-item{background-size:contain;background-position:center;background-repeat:no-repeat;background-color:var(--bg-card);border:1px solid var(--border-color);border-radius:15px;transition:transform 0.5s, background-color .3s, border-color .3s;}
+  .arrival-item:hover{transform:scale(1.02);}
+  .heritage-container{max-width:1200px;margin:80px auto;padding:0 20px;}
+  .heritage-row{display:flex;align-items:center;gap:60px;margin-bottom:100px;opacity:0;transform:translateY(40px);transition:all 1s cubic-bezier(0.22,1,0.36,1);}
+  .heritage-row.is-visible{opacity:1;transform:translateY(0);}
+  .heritage-row.reverse{flex-direction:row-reverse;}
+  .heritage-img-wrap{flex:1;border-radius:24px;overflow:hidden;background:var(--bg-card);border:1px solid var(--border-color);box-shadow:0 20px 50px rgba(0,0,0,0.10);transition:background-color .3s, border-color .3s;}
+  .heritage-img-wrap img{width:100%;height:540px;object-fit:contain;display:block;transition:transform 1.2s;}
+  .heritage-img-wrap:hover img{transform:scale(1.04);}
+  .heritage-text{flex:1;}
+  .accent{color:#b59696;font-weight:600;text-transform:uppercase;letter-spacing:2px;font-size:12px;display:block;margin-bottom:12px;}
+  .heritage-text h2{font-family:'Playfair Display',serif;font-size:36px;line-height:1.2;margin-bottom:20px;color:var(--text-main);transition:color .3s;}
+  .heritage-text p{font-size:17px;line-height:1.8;color:var(--text-muted);margin-bottom:24px;transition:color .3s;}
+  .btn-primary{display:inline-block;padding:14px 34px;background:var(--bg-card);color:var(--text-main);border:1px solid var(--chip-border);text-decoration:none;border-radius:12px;font-weight:700;font-size:14px;transition:0.3s;}
+  .btn-primary:hover{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(-2px);}
+  @media(max-width:768px){.heritage-row,.heritage-row.reverse{flex-direction:column;gap:24px;}}
+</style>
+
+<div class="hero-container">
+  <video id="bgVideo" autoplay muted loop playsinline class="hero-video">
+    <source src="{% static 'img/video.mp4' %}" type="video/mp4">
+  </video>
+  <div class="video-controls">
+    <button class="control-btn" onclick="togglePlay()"><span id="ppIcon">⏸</span></button>
+    <button class="control-btn" onclick="toggleMute()"><span id="muteIcon">🔇</span></button>
+  </div>
+</div>
+
+<section class="arrivals-section">
+  <h2 class="section-title">New Season Highlights</h2>
+  <div class="carousel-viewport">
+    <div class="carousel-track" id="track">
+      <div class="carousel-group">
+        <div class="arrival-item" data-bg="{% static 'img/a1.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/a2.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/a3.jpg' %}"></div>
+      </div>
+      <div class="carousel-group">
+        <div class="arrival-item" data-bg="{% static 'img/r1.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/r2.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/r3.jpg' %}"></div>
+      </div>
+      <div class="carousel-group">
+        <div class="arrival-item" data-bg="{% static 'img/f1.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/f2.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/f3.jpg' %}"></div>
+      </div>
+      <div class="carousel-group">
+        <div class="arrival-item" data-bg="{% static 'img/b1.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/b2.jpg' %}"></div>
+        <div class="arrival-item" data-bg="{% static 'img/b3.jpg' %}"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="heritage-container">
+  <div class="heritage-row js-reveal">
+    <div class="heritage-img-wrap"><img src="{% static 'img/uka.jpg' %}" alt="Royal Headdress"></div>
+    <div class="heritage-text">
+      <span class="accent">Imperial Elegance</span>
+      <h2>The Art of the Royal Headdress</h2>
+      <p>The Shanaavch is a masterpiece of nomadic craftsmanship, symbolising strength and timeless beauty.</p>
+      <a href="{% url 'shop' %}" class="btn-primary">View Collection</a>
+    </div>
+  </div>
+  <div class="heritage-row reverse js-reveal">
+    <div class="heritage-img-wrap"><img src="{% static 'img/uka2.jpg' %}" alt="Silk Deel"></div>
+    <div class="heritage-text">
+      <span class="accent">Nomadic Craftsmanship</span>
+      <h2>The Majesty of the Silk Deel</h2>
+      <p>Premium silk brocade adorned with traditional khee patterns — woven stories of the Mongolian steppe.</p>
+      <a href="{% url 'shop' %}" class="btn-primary">Explore More</a>
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.arrival-item').forEach(el => {
+    const bg = el.getAttribute('data-bg');
+    if (bg) el.style.backgroundImage = `url('${bg}')`;
+  });
+
+  const track = document.getElementById('track');
+  const groups = document.querySelectorAll('.carousel-group');
+  let idx = 0;
+
+  if (track && groups.length) {
+    setInterval(() => {
+      idx = (idx + 1) % groups.length;
+      track.style.transform = `translateX(-${idx * 100}%)`;
+    }, 3500);
+  }
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.js-reveal').forEach(el => {
+    observer.observe(el);
+  });
+});
+
+function togglePlay() {
+  const v = document.getElementById('bgVideo');
+  const i = document.getElementById('ppIcon');
+  if (v.paused) {
+    v.play();
+    i.innerText = '⏸';
+  } else {
+    v.pause();
+    i.innerText = '▶';
+  }
+}
+
+function toggleMute() {
+  const v = document.getElementById('bgVideo');
+  const i = document.getElementById('muteIcon');
+  v.muted = !v.muted;
+  i.innerText = v.muted ? '🔇' : '🔊';
+}
+</script>
+{% endblock %}

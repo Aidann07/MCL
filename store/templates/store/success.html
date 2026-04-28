@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}MCL — Order Placed!{% endblock %}
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:center;min-height:80vh;text-align:center;padding:40px;">
+  <div>
+    <div style="font-size:72px;margin-bottom:22px;">✅</div>
+    <h1 style="font-family:'Playfair Display',serif;font-size:42px;margin-bottom:14px;">Order Placed!</h1>
+    <p style="color:#888;font-size:16px;max-width:420px;margin:0 auto 30px;line-height:1.7;">Thank you for your purchase. Your heritage piece will be crafted with care and shipped to you.</p>
+    <a href="{% url 'shop' %}" style="display:inline-block;padding:15px 42px;background:#111;color:#fff;text-decoration:none;border-radius:12px;font-weight:700;transition:0.3s;">Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}

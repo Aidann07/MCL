@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <script>
+    (function(){
+      try {
+        var t = localStorage.getItem("mclTheme") || "light";
+        document.documentElement.setAttribute("data-theme", t);
+      } catch(e) {}
+    })();
+  </script>
+  <title>{% block title %}MCL — Mongolian Luxury Couture{% endblock %}</title>
+  {% load static %}
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}"/>
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg-body:      #fcfcfc;
+      --bg-topbar:    rgba(255,255,255,0.88);
+      --bg-drawer:    #ffffff;
+      --bg-footer:    #ffffff;
+      --bg-card:      #ffffff;
+      --text-main:    #111111;
+      --text-muted:   #666666;
+      --border-color: rgba(0,0,0,0.07);
+      --footer-line:  #eeeeee;
+      --chip-border:  #e0e0e0;
+      --chip-bg:      #f5f5f5;
+      --accent:       #6d28d9;
+      --header-h:     80px;
+    }
+    [data-theme="dark"] {
+      --bg-body:      #0d0d12;
+      --bg-topbar:    rgba(14,14,20,0.94);
+      --bg-drawer:    #141420;
+      --bg-footer:    #0f0f18;
+      --bg-card:      #18182a;
+      --text-main:    #ededf0;
+      --text-muted:   #8888a0;
+      --border-color: rgba(255,255,255,0.07);
+      --footer-line:  #222235;
+      --chip-border:  #2a2a42;
+      --chip-bg:      #181828;
+      --accent:       #8b5cf6;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      min-height: 100vh;
+      transition: background-color 0.3s, color 0.25s;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      position: fixed; top: 0; left: 0; width: 100%;
+      height: var(--header-h);
+      background: var(--bg-topbar);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      z-index: 2000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 40px;
+      transition: background-color 0.3s, border-color 0.25s;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; color: var(--text-main);
+    }
+    .logo__text {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px; font-weight: 700; letter-spacing: 2px;
+    }
+    .topbar__right { display: flex; align-items: center; gap: 16px; }
+    .iconbtn {
+      background: none; border: none; font-size: 20px;
+      cursor: pointer; text-decoration: none;
+      position: relative; color: var(--text-main);
+      display: flex; align-items: center;
+    }
+    .badge {
+      position: absolute; top: -5px; right: -8px;
+      background: var(--accent); color: #fff;
+      font-size: 10px; padding: 2px 6px;
+      border-radius: 10px; font-weight: 700;
+    }
+    .chip {
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      border-radius: 20px; padding: 6px 14px;
+      font-size: 13px; cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      color: var(--text-main);
+    }
+
+    /* THEME TOGGLE */
+    .theme-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--chip-bg);
+      border: 1.5px solid var(--chip-border);
+      border-radius: 99px;
+      padding: 6px 14px 6px 8px;
+      cursor: pointer;
+      transition: background 0.25s, border-color 0.25s;
+      white-space: nowrap;
+      color: var(--text-main);
+      font-size: 13px; font-weight: 600;
+      font-family: 'Inter', sans-serif;
+    }
+    .theme-pill:hover { border-color: var(--accent); }
+    .theme-pill__icon { font-size: 18px; line-height: 1; }
+    .theme-pill__label { font-size: 12px; color: var(--text-muted); }
+
+    /* MAIN */
+    .main { padding-top: var(--header-h); min-height: 100vh; }
+
+    /* TOASTS */
+    .toasts {
+      position: fixed; bottom: 30px; right: 30px;
+      z-index: 9999; display: grid; gap: 12px;
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-card); color: var(--text-main);
+      padding: 16px 24px; border-radius: 12px;
+      font-size: 14px; font-weight: 600;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+      min-width: 250px; border-right: 5px solid var(--accent);
+      animation: slideIn 0.5s forwards;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(110%); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+
+    /* DRAWER */
+    #drawer {
+      display: none;
+      position: fixed; inset: 0;
+      z-index: 3000;
+    }
+    #drawerBackdrop {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .drawer-panel {
+      position: absolute; right: 0; top: 0;
+      height: 100%; width: 340px;
+      background: var(--bg-drawer);
+      padding: 0;
+      box-sizing: border-box;
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.16,1,0.3,1), background-color 0.3s;
+      border-left: 1px solid var(--border-color);
+    }
+    .drawer-nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 12px;
+      text-decoration: none; color: var(--text-muted);
+      font-size: 15px;
+      transition: background 0.15s, color 0.15s, padding-left 0.2s;
+    }
+    .drawer-nav-item:hover {
+      background: rgba(109,40,217,0.06);
+      color: var(--text-main);
+      padding-left: 22px;
+    }
+    .drawer-nav-accent {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 12px;
+      text-decoration: none; color: var(--accent);
+      font-size: 15px; font-weight: 700;
+      transition: background 0.15s, padding-left 0.2s;
+    }
+    .drawer-nav-accent:hover {
+      background: rgba(109,40,217,0.08);
+      padding-left: 22px;
+    }
+
+    /* FOOTER */
+    .footer {
+      background: var(--bg-footer);
+      padding: 60px 40px 40px;
+      border-top: 1px solid var(--footer-line);
+      margin-top: 60px;
+      transition: background-color 0.3s, border-color 0.25s;
+    }
+    .footer-title {
+      font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 2px;
+      margin-bottom: 16px; color: var(--text-main);
+    }
+    .footer-link {
+      display: block; color: var(--text-muted);
+      text-decoration: none; font-size: 14px; margin-bottom: 10px;
+    }
+    .footer-link:hover { color: var(--accent); }
+    .footer-grid {
+      max-width: 1200px; margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 40px; padding: 0 40px;
+    }
+    .social-btn {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      display: flex; align-items: center; justify-content: center;
+      text-decoration: none; color: var(--text-main);
+      transition: transform 0.2s, background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+    .social-btn:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 28px rgba(0,0,0,0.16); }
+    .social-btn--instagram:hover { color:#fff; border-color:transparent; background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af,#515bd4); }
+    .social-btn--facebook:hover  { color:#fff; border-color:#1877f2; background:#1877f2; }
+    .social-btn--phone:hover     { color:#fff; border-color:#10b981; background:#10b981; }
+
+    .surface-card  { background:var(--bg-card)!important; border:1px solid var(--border-color)!important; color:var(--text-main)!important; box-shadow:0 16px 40px rgba(0,0,0,0.10)!important; }
+    .soft-surface  { background:color-mix(in srgb,var(--bg-card) 82%,transparent)!important; border:1px solid var(--border-color)!important; color:var(--text-main)!important; }
+    .theme-input   { background:var(--bg-body)!important; color:var(--text-main)!important; border:1px solid var(--chip-border)!important; }
+    .theme-input::placeholder { color:var(--text-muted); }
+    .theme-btn-dark  { background:var(--text-main)!important; color:var(--bg-body)!important; border:1px solid var(--text-main)!important; }
+    .theme-btn-dark:hover { background:var(--accent)!important; border-color:var(--accent)!important; }
+    .theme-btn-light { background:var(--bg-card)!important; color:var(--text-main)!important; border:1px solid var(--chip-border)!important; }
+    [data-theme="dark"] .theme-btn-light:hover { background:#222238!important; border-color:var(--accent)!important; }
+    [data-theme="dark"] #mclAiOpen { box-shadow:0 18px 46px rgba(79,70,229,0.48)!important; }
+
+    #mclAiWidget { transition: background-color 0.3s, border-color 0.25s; }
+
+    @media (max-width: 980px) {
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 28px; padding: 0 24px; }
+    }
+    @media (max-width: 768px) {
+      .footer-grid { grid-template-columns: 1fr; padding: 0 18px; }
+      .topbar { padding: 0 18px; }
+      .toasts { right: 12px; bottom: 12px; left: 12px; }
+      .drawer-panel { width: 300px; }
+      .theme-pill__label { display: none; }
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% load static %}
+
+{% if gender %}
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:16px;">
+    <a class="logo" href="{% url 'gender_select' %}">
+      <span style="color:var(--accent);font-size:20px;">✦</span>
+      <span class="logo__text">MCL</span>
+    </a>
+    <div style="position:relative;">
+      <button class="chip" id="genderToggle" style="text-transform:capitalize;">
+        {{ gender }} <span style="font-size:0.7em;opacity:0.45;">▼</span>
+      </button>
+      <div id="genderMenu" style="display:none;position:absolute;top:44px;left:0;background:var(--bg-drawer);border:1px solid var(--border-color);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,0.18);padding:8px;min-width:130px;z-index:2001;">
+        <a href="{% url 'set_gender' 'women' %}" style="display:block;padding:9px 14px;text-decoration:none;color:var(--text-main);font-size:14px;border-radius:9px;transition:background 0.15s;" onmouseover="this.style.background='rgba(109,40,217,0.08)'" onmouseout="this.style.background=''">Women</a>
+        <a href="{% url 'set_gender' 'men' %}"   style="display:block;padding:9px 14px;text-decoration:none;color:var(--text-main);font-size:14px;border-radius:9px;transition:background 0.15s;" onmouseover="this.style.background='rgba(109,40,217,0.08)'" onmouseout="this.style.background=''">Men</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="topbar__right">
+    <a class="iconbtn" href="{% url 'shop' %}" title="Shop">🛍️</a>
+    <a class="iconbtn" href="{% url 'cart' %}" title="Cart">
+      👜{% if cart_count %}<span class="badge">{{ cart_count }}</span>{% endif %}
+    </a>
+    {% if user.is_authenticated %}
+      <a class="iconbtn" href="{% url 'profile' %}" title="Profile">
+        {% if user.profile_picture %}
+          <img src="{{ user.profile_picture.url }}" style="width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid var(--accent);vertical-align:middle;">
+        {% else %}👤{% endif %}
+      </a>
+    {% else %}
+      <a class="iconbtn" href="{% url 'login' %}" title="Login">👤</a>
+    {% endif %}
+
+    <button class="theme-pill" id="themePill" aria-label="Тақырыпты өзгерту">
+      <span class="theme-pill__icon" id="themeIcon">☀️</span>
+      <span class="theme-pill__label" id="themeLabel">Light</span>
+    </button>
+
+    <button class="iconbtn" id="menuBtn" style="font-size:24px;">☰</button>
+  </nav>
+</header>
+{% endif %}
+
+<!-- DRAWER -->
+<aside id="drawer">
+  <div id="drawerBackdrop"></div>
+  <div class="drawer-panel">
+
+    <!-- Header -->
+    <div style="padding:28px 28px 20px;border-bottom:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="color:var(--accent);font-size:18px;line-height:1;">✦</span>
+        <span style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;letter-spacing:1px;color:var(--text-main);">MCL</span>
+      </div>
+      <button id="closeDrawer" style="
+        background:var(--chip-bg);border:1px solid var(--chip-border);
+        width:36px;height:36px;border-radius:50%;
+        cursor:pointer;color:var(--text-main);font-size:16px;
+        display:flex;align-items:center;justify-content:center;
+        transition:border-color 0.2s,transform 0.25s;
+      " onmouseover="this.style.borderColor='var(--accent)';this.style.transform='rotate(90deg)'"
+         onmouseout="this.style.borderColor='var(--chip-border)';this.style.transform='rotate(0deg)'">✕</button>
+    </div>
+
+    <!-- Nav -->
+    <nav style="padding:20px 0;flex:1;overflow-y:auto;display:flex;flex-direction:column;">
+
+      <div style="padding:0 20px;display:grid;gap:2px;">
+
+        <!-- Home -->
+        <a href="{% url 'gender_select' %}" style="
+          display:flex;align-items:center;justify-content:space-between;
+          padding:14px 16px;border-radius:14px;text-decoration:none;
+          color:var(--text-main);
+          font-family:'Playfair Display',serif;font-size:20px;font-weight:700;
+          transition:background 0.15s,padding-left 0.2s;
+        " onmouseover="this.style.background='rgba(109,40,217,0.08)';this.style.paddingLeft='22px'"
+           onmouseout="this.style.background='';this.style.paddingLeft='16px'">
+          Home
+          <span style="font-size:13px;opacity:0.3;font-family:'Inter',sans-serif;font-weight:400;">→</span>
+        </a>
+
+        <div style="height:1px;background:var(--border-color);margin:6px 4px;"></div>
+
+        <a href="{% url 'set_gender' 'women' %}" class="drawer-nav-item">Women
+        </a>
+        <a href="{% url 'set_gender' 'men' %}" class="drawer-nav-item">Men
+        </a>
+        <a href="{% url 'shop' %}" class="drawer-nav-item">Shop
+        </a>
+        <a href="{% url 'cart' %}" class="drawer-nav-item">Cart
+          {% if cart_count %}
+            <span style="margin-left:auto;background:var(--accent);color:#fff;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:700;">{{ cart_count }}</span>
+          {% endif %}
+        </a>
+      </div>
+
+      <div style="height:1px;background:var(--border-color);margin:12px 28px;"></div>
+
+      <div style="padding:0 20px;display:grid;gap:2px;">
+        {% if user.is_authenticated %}
+          <a href="{% url 'profile' %}" class="drawer-nav-item">My Profile
+          </a>
+          {% if user.is_staff %}
+            <a href="{% url 'db_dashboard' %}" class="drawer-nav-accent">Database Dashboard
+            </a>
+          {% endif %}
+          <a href="{% url 'logout' %}" class="drawer-nav-accent">Logout
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="drawer-nav-item">Login
+          </a>
+          <a href="{% url 'register' %}" class="drawer-nav-accent">Register
+          </a>
+        {% endif %}
+      </div>
+
+      <div style="flex:1;min-height:16px;"></div>
+
+      <!-- Quiz Card -->
+      <div style="padding:0 20px 24px;">
+        <a href="{% url 'quiz' %}" style="
+          display:flex;align-items:center;gap:14px;
+          text-decoration:none;
+          background:linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.08));
+          border:1.5px solid rgba(109,40,217,0.22);
+          border-radius:18px;padding:18px 20px;
+          color:var(--accent);
+          transition:background 0.25s,border-color 0.25s,transform 0.25s;
+        " onmouseover="this.style.background='linear-gradient(135deg,rgba(109,40,217,0.2),rgba(79,70,229,0.14))';this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'"
+           onmouseout="this.style.background='linear-gradient(135deg,rgba(109,40,217,0.12),rgba(79,70,229,0.08))';this.style.borderColor='rgba(109,40,217,0.22)';this.style.transform=''">
+          <div style="font-size:28px;line-height:1;flex-shrink:0;">🎯</div>
+          <div>
+            <div style="font-weight:700;font-size:15px;line-height:1.2;">MCL Fashion Quiz</div>
+            <div style="font-size:12px;color:var(--text-muted);font-weight:400;margin-top:4px;">Find your perfect style</div>
+          </div>
+          <span style="margin-left:auto;font-size:20px;opacity:0.4;flex-shrink:0;">→</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  {% if messages %}
+  <section class="toasts">
+    {% for message in messages %}
+      <div class="toast">{{ message }}</div>
+    {% endfor %}
+  </section>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <div class="footer-title">✦ MCL Contact</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">Mongolian Luxury Couture.<br>Heritage meets modern elegance.</p>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <a href="https://instagram.com/mcl_couture" target="_blank" class="social-btn social-btn--instagram" aria-label="Instagram">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+        </a>
+        <a href="https://facebook.com/mcl_couture" target="_blank" class="social-btn social-btn--facebook" aria-label="Facebook">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+        </a>
+        <a href="tel:+77001234567" class="social-btn social-btn--phone" aria-label="Phone">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-title">Shop</div>
+      <a href="{% url 'set_gender' 'women' %}" class="footer-link">Women's Collection</a>
+      <a href="{% url 'set_gender' 'men' %}"   class="footer-link">Men's Collection</a>
+      <a href="{% url 'shop' %}"               class="footer-link">All Products</a>
+    </div>
+    <div>
+      <div class="footer-title">Account</div>
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="footer-link">My Profile</a>
+        <a href="{% url 'logout' %}"  class="footer-link">Logout</a>
+      {% else %}
+        <a href="{% url 'login' %}"    class="footer-link">Login</a>
+        <a href="{% url 'register' %}" class="footer-link">Register</a>
+      {% endif %}
+      <a href="{% url 'chatbot' %}" class="footer-link">Chat Support</a>
+    </div>
+    <div>
+      <div class="footer-title">Help</div>
+      <a href="#" class="footer-link">Shipping Info</a>
+      <a href="#" class="footer-link">Size Guide</a>
+      <a href="{% url 'quiz' %}" class="footer-link">Fashion Quiz</a>
+    </div>
+  </div>
+  <div style="max-width:1200px;margin:40px auto 0;padding:30px 40px 0;border-top:1px solid var(--footer-line);text-align:center;font-size:13px;color:var(--text-muted);">
+    © 2026 MCL — Mongolian Luxury Couture. All rights reserved.
+  </div>
+</footer>
+
+<!-- AI CHAT FAB -->
+<div style="position:fixed;right:22px;bottom:24px;z-index:2500;">
+  <button id="mclAiOpen" aria-label="Open chat" style="border:none;background:linear-gradient(135deg,#6d28d9,#4f46e5);color:#fff;width:62px;height:62px;border-radius:50%;box-shadow:0 18px 40px rgba(79,70,229,0.35);font-size:24px;cursor:pointer;">💬</button>
+</div>
+
+<div id="mclAiWidget" style="display:none;position:fixed;right:22px;bottom:98px;width:380px;max-width:calc(100vw - 24px);height:600px;max-height:78vh;background:var(--bg-drawer);border:1px solid var(--border-color);border-radius:24px;box-shadow:0 24px 60px rgba(0,0,0,0.22);z-index:2500;overflow:hidden;flex-direction:column;">
+  <div style="padding:16px 18px;background:linear-gradient(135deg,#6d28d9,#4f46e5);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+    <div>
+      <div style="font-weight:700;">MCL AI Chatbot</div>
+      <div style="font-size:12px;opacity:0.9;">Ask about products, size, shipping, returns</div>
+    </div>
+    <button id="mclAiClose" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+  </div>
+  <div style="padding:10px 16px 0;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--border-color);">
+    <button class="mcl-ai-sug" data-text="Tell me about MCL"        style="border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--text-main);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;">About</button>
+    <button class="mcl-ai-sug" data-text="Show me women's products" style="border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--text-main);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;">Women</button>
+    <button class="mcl-ai-sug" data-text="Show me men's products"   style="border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--text-main);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;">Men</button>
+    <button class="mcl-ai-sug" data-text="Shipping info"            style="border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--text-main);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;">Shipping</button>
+    <button class="mcl-ai-sug" data-text="Help me choose a size"    style="border:1px solid var(--chip-border);background:var(--chip-bg);color:var(--text-main);padding:6px 10px;border-radius:999px;font-size:12px;cursor:pointer;">Sizes</button>
+  </div>
+  <div id="mclAiMsgs" style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;"></div>
+  <div style="padding:12px 16px 16px;display:flex;gap:8px;align-items:center;border-top:1px solid var(--border-color);background:var(--bg-drawer);">
+    <input id="mclAiInput" type="text" placeholder="Ask something..." style="flex:1;border:1px solid var(--chip-border);background:var(--bg-body);color:var(--text-main);padding:12px 14px;border-radius:14px;outline:none;font-family:'Inter',sans-serif;">
+    <button id="mclAiMic" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--chip-border);background:var(--chip-bg);cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;">🎤</button>
+    <button id="mclAiSend" style="border:none;background:#6d28d9;color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;cursor:pointer;">Send</button>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+/* THEME */
+(function () {
+  const root  = document.documentElement;
+  const btn   = document.getElementById('themePill');
+  const icon  = document.getElementById('themeIcon');
+  const label = document.getElementById('themeLabel');
+  if (!btn) return;
+  const saved = localStorage.getItem('mclTheme') || 'light';
+  applyTheme(saved);
+  btn.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    localStorage.setItem('mclTheme', next);
+  });
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    const isDark = t === 'dark';
+    if (icon)  icon.textContent  = isDark ? '🌙' : '☀️';
+    if (label) label.textContent = isDark ? 'Dark' : 'Light';
+  }
+})();
+</script>
+
+<script>
+/* GENDER DROPDOWN */
+const gToggle = document.getElementById('genderToggle');
+const gMenu   = document.getElementById('genderMenu');
+if (gToggle) {
+  gToggle.addEventListener('click', e => {
+    e.stopPropagation();
+    gMenu.style.display = gMenu.style.display === 'none' ? 'block' : 'none';
+  });
+}
+window.addEventListener('click', () => { if (gMenu) gMenu.style.display = 'none'; });
+</script>
+
+<script>
+/* DRAWER */
+(function () {
+  const menuBtn  = document.getElementById('menuBtn');
+  const drawer   = document.getElementById('drawer');
+  const closeBtn = document.getElementById('closeDrawer');
+  const backdrop = document.getElementById('drawerBackdrop');
+  const panel    = drawer ? drawer.querySelector('.drawer-panel') : null;
+  if (!menuBtn || !drawer || !panel) return;
+
+  function openDrawer() {
+    drawer.style.display = 'block';
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        panel.style.transform  = 'translateX(0)';
+        backdrop.style.opacity = '1';
+      });
+    });
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    panel.style.transform  = 'translateX(100%)';
+    backdrop.style.opacity = '0';
+    setTimeout(() => {
+      drawer.style.display = 'none';
+      document.body.style.overflow = '';
+    }, 400);
+  }
+
+  menuBtn.addEventListener('click',    openDrawer);
+  closeBtn.addEventListener('click',   closeDrawer);
+  backdrop.addEventListener('click',   closeDrawer);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+})();
+</script>
+
+<script>
+/* TOASTS */
+setTimeout(() => {
+  document.querySelectorAll('.toast').forEach(t => {
+    t.style.transition = 'opacity 0.5s, transform 0.5s';
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(20px)';
+    setTimeout(() => t.remove(), 500);
+  });
+}, 3500);
+</script>
+
+<script>
+/* AI CHATBOT */
+(function () {
+  const openBtn  = document.getElementById('mclAiOpen');
+  const closeBtn = document.getElementById('mclAiClose');
+  const widget   = document.getElementById('mclAiWidget');
+  const msgs     = document.getElementById('mclAiMsgs');
+  const input    = document.getElementById('mclAiInput');
+  const send     = document.getElementById('mclAiSend');
+  const micBtn   = document.getElementById('mclAiMic');
+  if (!openBtn || !widget || !msgs || !input || !send) return;
+
+  let histLoaded = false, mr = null, chunks = [], rec = false;
+
+  function csrf() {
+    const m = document.cookie.match(/csrftoken=([^;]+)/);
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
+  function bubble(text, sender, time) {
+    const d = document.createElement('div');
+    const u = sender === 'user';
+    Object.assign(d.style, {
+      maxWidth: '82%',
+      alignSelf: u ? 'flex-end' : 'flex-start',
+      background: u ? 'linear-gradient(135deg,#6d28d9,#7c3aed)' : 'var(--chip-bg)',
+      color: u ? '#fff' : 'var(--text-main)',
+      padding: '12px 14px',
+      borderRadius: u ? '18px 18px 6px 18px' : '18px 18px 18px 6px',
+      whiteSpace: 'pre-wrap', fontSize: '13px', lineHeight: '1.55'
+    });
+    d.innerHTML = String(text).replace(/\n/g, '<br>') +
+      `<div style="font-size:10px;opacity:.6;margin-top:5px;">${time || 'now'}</div>`;
+    msgs.appendChild(d);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping() {
+    const d = document.createElement('div');
+    d.id = 'aiTyp';
+    Object.assign(d.style, { maxWidth:'82%', alignSelf:'flex-start', background:'var(--chip-bg)', color:'var(--text-muted)', padding:'12px 14px', borderRadius:'18px 18px 18px 6px', fontSize:'13px' });
+    d.textContent = 'Typing…';
+    msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight;
+  }
+  function rmTyping() { document.getElementById('aiTyp')?.remove(); }
+
+  async function loadHistory() {
+    msgs.innerHTML = '';
+    try {
+      const r = await fetch('{% url "chat_history_api" %}');
+      const d = await r.json();
+      if (d.history?.length) d.history.forEach(i => bubble(i.message, i.sender, i.time));
+      else bubble('Hello! I am your MCL AI shopping assistant. Ask me about products, sizing, shipping or style recommendations.', 'bot', 'now');
+      histLoaded = true;
+    } catch { bubble('Hello! I am your MCL AI shopping assistant.', 'bot', 'now'); }
+  }
+
+  async function sendMsg(txt) {
+    const t = (txt || input.value).trim();
+    if (!t) return;
+    bubble(t, 'user', 'now');
+    input.value = ''; send.disabled = true; showTyping();
+    try {
+      const r = await fetch('{% url "chat_api" %}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf() },
+        body: JSON.stringify({ message: t })
+      });
+      const d = await r.json();
+      rmTyping(); bubble(d.reply || 'Sorry, something went wrong.', 'bot', 'now');
+    } catch { rmTyping(); bubble('Connection error. Please try again.', 'bot', 'now'); }
+    finally { send.disabled = false; input.focus(); }
+  }
+
+  async function startRec() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      chunks = [];
+      const mime = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/ogg';
+      mr = new MediaRecorder(stream, { mimeType: mime });
+      mr.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      mr.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        const blob = new Blob(chunks, { type: mime });
+        const ext  = mime.includes('ogg') ? 'ogg' : 'webm';
+        const fd   = new FormData();
+        fd.append('audio', blob, `voice.${ext}`);
+        try {
+          const r = await fetch('{% url "transcribe_audio" %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrf() },
+            body: fd
+          });
+          const d = await r.json();
+          if (d.text) { input.value = d.text; sendMsg(d.text); }
+          else alert('Дауыс танылмады');
+        } catch { alert('Сервер қатесі'); }
+        micBtn.textContent = '🎤';
+        micBtn.style.background = '';
+        micBtn.style.color = '';
+        micBtn.style.borderColor = '';
+      };
+      mr.start(); rec = true;
+      micBtn.textContent = '⏹';
+      micBtn.style.background = '#ef4444';
+      micBtn.style.color = '#fff';
+      micBtn.style.borderColor = '#ef4444';
+    } catch { alert('Микрофонға рұқсат беріңіз!'); }
+  }
+
+  function stopRec() { if (mr && rec) { mr.stop(); rec = false; } }
+
+  openBtn.addEventListener('click', async () => {
+    widget.style.display = 'flex';
+    openBtn.style.display = 'none';
+    if (!histLoaded) await loadHistory();
+    input.focus();
+  });
+  closeBtn.addEventListener('click', () => {
+    widget.style.display = 'none';
+    openBtn.style.display = 'block';
+  });
+  send.addEventListener('click', () => sendMsg());
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') sendMsg(); });
+  document.querySelectorAll('.mcl-ai-sug').forEach(b => b.addEventListener('click', () => sendMsg(b.dataset.text)));
+  micBtn?.addEventListener('click', () => rec ? stopRec() : startRec());
+})();
+</script>
+
+</body>
+</html>

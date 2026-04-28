@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}MCL — Users Database{% endblock %}
+{% block content %}
+<div style="max-width:1100px;margin:0 auto;padding:60px 28px 80px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:14px;">
+    <h1 style="font-family:'Playfair Display',serif;font-size:30px;font-weight:700;color:#111;margin:0;">👥 Users Database</h1>
+    <span style="background:#6d28d9;color:#fff;font-size:11px;font-weight:700;padding:6px 16px;border-radius:20px;letter-spacing:1px;">ADMIN PANEL</span>
+  </div>
+
+  <!-- Stats -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:32px;">
+    {% for label, val, color in stats %}{% endfor %}
+    <div style="background:#fff;border:1px solid #f0f0f0;border-radius:14px;padding:18px 20px;text-align:center;">
+      <div style="font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#6d28d9;">{{ total }}</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#aaa;margin-top:5px;font-weight:700;">Total Users</div>
+    </div>
+    <div style="background:#fff;border:1px solid #f0f0f0;border-radius:14px;padding:18px 20px;text-align:center;">
+      <div style="font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#10b981;">{{ with_pic }}</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#aaa;margin-top:5px;font-weight:700;">With Photo</div>
+    </div>
+    <div style="background:#fff;border:1px solid #f0f0f0;border-radius:14px;padding:18px 20px;text-align:center;">
+      <div style="font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#f59e0b;">{{ without_pic }}</div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#aaa;margin-top:5px;font-weight:700;">No Photo</div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <input type="text" id="srch" placeholder="🔍 Search by name, username or email..."
+         style="width:100%;max-width:420px;padding:11px 16px;border:1px solid #e0e0e0;border-radius:12px;font-size:14px;outline:none;margin-bottom:20px;"
+         oninput="filterTable(this.value)">
+
+  <!-- Table -->
+  <div style="background:#fff;border-radius:18px;box-shadow:0 6px 28px rgba(0,0,0,0.05);border:1px solid #f0f0f0;overflow:hidden;">
+    <table style="width:100%;border-collapse:collapse;font-size:13px;" id="tbl">
+      <thead style="background:#111;color:#fff;">
+        <tr>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Avatar</th>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">ID</th>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Full Name</th>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Username</th>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Email</th>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Photo</th>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Orders</th>
+          <th style="padding:14px 18px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Joined</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        {% for u in users %}
+        <tr style="border-bottom:1px solid #f5f5f5;transition:background 0.2s;"
+            data-search="{{ u.first_name|lower }} {{ u.username|lower }} {{ u.email|lower }}"
+            onmouseover="this.style.background='#f9f6ff'" onmouseout="this.style.background=''">
+          <td style="padding:12px 18px;">
+            {% if u.profile_picture %}
+              <img src="{{ u.profile_picture.url }}" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid #eee;">
+            {% else %}
+              <div style="width:38px;height:38px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;font-family:'Playfair Display',serif;">
+                {{ u.get_display_name|first|upper }}
+              </div>
+            {% endif %}
+          </td>
+          <td style="padding:12px 18px;"><span style="font-size:11px;color:#bbb;background:#f5f5f5;padding:3px 7px;border-radius:6px;font-weight:700;">#{{ u.id }}</span></td>
+          <td style="padding:12px 18px;font-weight:600;color:#111;">{{ u.first_name|default:"—" }}</td>
+          <td style="padding:12px 18px;color:#666;">{{ u.username }}</td>
+          <td style="padding:12px 18px;color:#888;">{{ u.email }}</td>
+          <td style="padding:12px 18px;">
+            {% if u.profile_picture %}
+              <span style="background:#d1fae5;color:#065f46;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;">✓ Yes</span>
+            {% else %}
+              <span style="background:#f3f4f6;color:#9ca3af;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;">— No</span>
+            {% endif %}
+          </td>
+          <td style="padding:12px 18px;color:#888;">{{ u.orders.count }}</td>
+          <td style="padding:12px 18px;color:#aaa;font-size:12px;">{{ u.date_joined|date:"d M Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;padding:50px;color:#ccc;">No registered users yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<script>
+function filterTable(q){
+  q=q.toLowerCase();
+  document.querySelectorAll('#tbody tr[data-search]').forEach(r=>{
+    r.style.display=r.dataset.search.includes(q)?'':'none';
+  });
+}
+</script>
+{% endblock %}

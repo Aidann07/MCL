@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MCL — Shopping Bag{% endblock %}
+{% block content %}
+<style>
+  .cart-head{border-bottom:1px solid var(--border-color);padding-bottom:18px;margin-bottom:36px;}
+  .cart-count{font-size:1rem;font-weight:400;color:var(--text-muted);}
+  .cart-empty,.cart-line,.cart-total{border:1px solid var(--border-color);}
+  .cart-empty,.cart-total{background:var(--bg-card);}
+  .cart-line{background:var(--bg-card);}
+  .cart-image{background:color-mix(in srgb, var(--bg-card) 84%, var(--bg-body));}
+  .cart-muted{color:var(--text-muted)!important;}
+  .cart-tag{color:var(--accent)!important;}
+  .cart-size{background:color-mix(in srgb, var(--accent) 12%, transparent)!important;color:var(--accent)!important;}
+  .cart-input{background:var(--bg-body);color:var(--text-main);border:1px solid var(--chip-border);}
+  .cart-remove{color:#ef4444!important;}
+  .cart-primary{background:var(--text-main)!important;color:var(--bg-body)!important;border:1px solid var(--text-main)!important;}
+  .cart-secondary{background:var(--bg-card)!important;color:var(--text-main)!important;border:1px solid var(--chip-border)!important;}
+  [data-theme="dark"] .cart-primary:hover,[data-theme="dark"] .cart-secondary:hover{border-color:var(--accent)!important;}
+</style>
+
+<section style="max-width:1000px;margin:0 auto;padding:60px 20px;">
+  <header class="cart-head">
+    <h1 style="font-family:'Playfair Display',serif;font-size:2.4rem;margin:0;">
+      Shopping Bag <span class="cart-count">({{ lines|length }} item{{ lines|length|pluralize }})</span>
+    </h1>
+  </header>
+
+  {% if not lines %}
+    <div class="cart-empty" style="text-align:center;padding:90px 20px;border-radius:20px;">
+      <div style="font-size:54px;margin-bottom:18px;">👜</div>
+      <h2 style="margin-bottom:8px;font-family:'Playfair Display',serif;">Your bag is empty</h2>
+      <p class="cart-muted" style="margin-bottom:28px;">Add some heritage pieces to your collection.</p>
+      <a href="{% url 'shop' %}" class="cart-primary" style="display:inline-block;padding:14px 38px;text-decoration:none;border-radius:12px;font-weight:700;">Explore Collection</a>
+    </div>
+
+  {% else %}
+    <form action="{% url 'cart_update' %}" method="post" id="cartForm">
+      {% csrf_token %}
+      <div style="display:grid;gap:22px;margin-bottom:44px;">
+        {% for line in lines %}
+        {% with p=line.product qty=line.qty lt=line.line_total size=line.size key=line.key %}
+        <div class="cart-line" style="display:grid;grid-template-columns:110px 1fr auto;gap:22px;padding:18px;border-radius:16px;align-items:center;">
+          <div class="cart-image" style="height:150px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+            <img src="{% static p.img %}" alt="{{ p.name }}" style="max-width:100%;max-height:100%;object-fit:contain;">
+          </div>
+          <div>
+            <span class="cart-tag" style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;">{{ p.tag }}</span>
+            <h3 style="font-size:1.15rem;margin:4px 0 6px;font-weight:700;">{{ p.name }}</h3>
+            <div class="cart-muted" style="font-size:0.88rem;margin-bottom:8px;">Unit: €{{ p.price }}</div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <span style="font-size:0.82rem;font-weight:600;">Size:</span>
+              <span class="cart-size" style="padding:6px 12px;border-radius:999px;font-size:0.82rem;font-weight:800;">{{ size }}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <label style="font-size:0.82rem;font-weight:600;">Qty:</label>
+              <input type="number" name="qty_{{ key }}" value="{{ qty }}" min="1" max="99"
+                     class="cart-input" style="width:58px;padding:7px;border-radius:8px;text-align:center;font-weight:700;">
+            </div>
+          </div>
+          <div style="text-align:right;display:flex;flex-direction:column;justify-content:space-between;height:100%;padding:6px 0;">
+            <div style="font-size:1.25rem;font-weight:800;">€{{ lt }}</div>
+            <button type="button" onclick="removeItem('{{ p.product_id }}','{{ size }}')"
+                    class="cart-remove" style="background:none;border:none;font-size:0.82rem;font-weight:700;cursor:pointer;text-decoration:underline;padding:0;">Remove</button>
+          </div>
+        </div>
+        {% endwith %}
+        {% endfor %}
+      </div>
+      <div class="cart-total" style="border-radius:20px;padding:36px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:24px;">
+        <div>
+          <div class="cart-muted" style="font-size:10px;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px;">Total</div>
+          <div style="font-size:2.2rem;font-weight:900;">€{{ total }}</div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="submit" class="cart-secondary" style="padding:14px 28px;border-radius:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;">Update Bag</button>
+          <a href="{% url 'checkout' %}" class="cart-primary" style="padding:14px 44px;text-decoration:none;border-radius:12px;font-weight:800;display:inline-block;">Checkout →</a>
+        </div>
+      </div>
+    </form>
+  {% endif %}
+</section>
+
+{% for line in lines %}
+<form id="remove-form-{{ line.key }}" action="{% url 'cart_remove' line.product.product_id %}" method="post" style="display:none;">
+  {% csrf_token %}
+  <input type="hidden" name="size" value="{{ line.size }}">
+</form>
+{% endfor %}
+
+<script>
+function removeItem(pid, size) {
+  const form = document.getElementById('remove-form-' + pid + '__' + size);
+  if (form) form.submit();
+}
+</script>
+{% endblock %}

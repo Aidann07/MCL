@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MCL — My Profile{% endblock %}
+{% block content %}
+<style>
+  .pc{display:flex;justify-content:center;align-items:flex-start;min-height:82vh;padding:60px 20px;background:var(--bg-body);}
+  .card{background:var(--bg-card);width:100%;max-width:500px;padding:50px 40px;border-radius:28px;box-shadow:0 20px 60px rgba(0,0,0,0.10);text-align:center;border:1px solid var(--border-color);animation:fadeInUp 0.7s ease-out;}
+  .av-wrap{position:relative;width:120px;height:120px;margin:0 auto 22px;}
+  .av-img{width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid var(--bg-card);outline:2px solid var(--border-color);box-shadow:0 8px 24px rgba(0,0,0,0.18);display:block;}
+  .av-init{width:120px;height:120px;background:var(--text-main);color:var(--bg-body);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;font-family:'Playfair Display',serif;font-weight:700;border:4px solid var(--bg-card);outline:2px solid var(--border-color);box-shadow:0 8px 24px rgba(0,0,0,0.18);}
+  .av-edit{position:absolute;bottom:2px;right:2px;width:34px;height:34px;background:var(--accent);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--bg-card);font-size:14px;z-index:2;transition:filter 0.3s, transform 0.2s;}
+  .av-edit:hover{filter:brightness(1.06);transform:scale(1.05);}
+  .av-del{display:none;position:absolute;inset:0;border-radius:50%;background:rgba(180,35,24,0.75);align-items:center;justify-content:center;font-size:26px;cursor:pointer;z-index:3;border:none;width:100%;}
+  .av-wrap:hover .av-del{display:flex;}
+  #picInput{display:none;}
+  .pname{font-family:'Playfair Display',serif;font-size:27px;font-weight:700;color:var(--text-main);margin:0 0 4px;}
+  .pemail{font-size:14px;color:var(--text-muted);margin-bottom:28px;}
+  .pdetails,.recent-orders{background:var(--bg-card);border-radius:18px;padding:18px;margin-bottom:26px;text-align:left;border:1px solid var(--border-color);}
+  .ditem,.recent-item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:13px;border-bottom:1px solid var(--border-color);}
+  .ditem:last-child,.recent-item:last-child{border-bottom:none;}
+  .dlbl,.recent-title{color:var(--text-muted);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:1px;}
+  .dval{color:var(--text-main);font-weight:700;}
+  .recent-head{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);font-weight:700;margin-bottom:12px;}
+  .recent-label{color:var(--text-muted);}
+  .recent-price{color:var(--accent);font-weight:700;}
+  .order-pill{padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;background:var(--chip-bg);color:var(--text-main);border:1px solid var(--chip-border);}
+  .actions{display:grid;gap:10px;}
+  .abtn{padding:15px;border-radius:12px;text-decoration:none;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1.5px;transition:all 0.3s;text-align:center;}
+  .abtn-shop{background:var(--text-main);color:var(--bg-body);border:1px solid var(--text-main);}
+  .abtn-shop:hover{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-2px);}
+  .abtn-out{background:var(--bg-card);color:#b42318;border:1px solid var(--border-color);}
+  .abtn-out:hover{background:rgba(180,35,24,0.08);border-color:rgba(180,35,24,0.35);}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+</style>
+
+<div class="pc">
+  <article class="card">
+    <div class="av-wrap">
+      {% if user.profile_picture %}
+        <img src="{{ user.profile_picture.url }}" alt="{{ user.get_display_name }}" class="av-img">
+        <form action="{% url 'delete_picture' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="av-del" title="Remove photo"
+                  onclick="return confirm('Remove profile picture?')">🗑️</button>
+        </form>
+      {% else %}
+        <div class="av-init">{{ user.get_display_name|first|upper }}</div>
+      {% endif %}
+      <label for="picInput" class="av-edit" title="Change photo">✏️</label>
+    </div>
+
+    <form action="{% url 'upload_picture' %}" method="post" enctype="multipart/form-data" id="uploadForm">
+      {% csrf_token %}
+      <input type="file" name="profile_picture" id="picInput"
+             accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp">
+    </form>
+
+    <h1 class="pname">{{ user.get_display_name }}</h1>
+    <p class="pemail">{{ user.email }}</p>
+
+    <div class="pdetails">
+      <div class="ditem">
+        <span class="dlbl">Username</span>
+        <span class="dval">{{ user.username }}</span>
+      </div>
+      <div class="ditem">
+        <span class="dlbl">Status</span>
+        <span class="dval" style="color:#10b981;">✓ Verified Member</span>
+      </div>
+      <div class="ditem">
+        <span class="dlbl">Profile Photo</span>
+        <span class="dval">{% if user.profile_picture %}✅ Uploaded{% else %}⬜ Not set{% endif %}</span>
+      </div>
+      <div class="ditem">
+        <span class="dlbl">Member Since</span>
+        <span class="dval">{{ user.date_joined|date:"F Y" }}</span>
+      </div>
+      {% if user.orders.exists %}
+      <div class="ditem">
+        <span class="dlbl">Orders</span>
+        <span class="dval">{{ user.orders.count }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if user.orders.exists %}
+    <div class="recent-orders">
+      <div class="recent-head">Recent Orders</div>
+      {% for order in user.orders.all|slice:":3" %}
+      <div class="recent-item">
+        <span class="recent-label">Order #{{ order.pk }}</span>
+        <span class="recent-price">€{{ order.total_price }}</span>
+        <span class="order-pill">{{ order.status|upper }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="actions">
+      <a href="{% url 'shop' %}" class="abtn abtn-shop">Return to Collection</a>
+      <a href="{% url 'logout' %}" class="abtn abtn-out">Sign Out</a>
+    </div>
+  </article>
+</div>
+
+<script>
+  document.getElementById('picInput').addEventListener('change', function() {
+    if (this.files[0]) document.getElementById('uploadForm').submit();
+  });
+</script>
+{% endblock %}
