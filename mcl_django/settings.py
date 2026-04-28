@@ -21,7 +21,7 @@ def _load_simple_env(env_path):
 _load_simple_env(BASE_DIR / '.env')
 
 SECRET_KEY = 'django-insecure-mcl-mongolian-luxury-2026'
-DEBUG = True
+DEBUG = False
 ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
