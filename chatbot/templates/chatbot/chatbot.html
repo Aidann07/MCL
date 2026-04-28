@@ -217,7 +217,6 @@ function speakText(btn, text) {
   utterance.onerror = () => { btn.classList.remove('speaking'); btn.textContent = '🔊 Тыңда'; currentUtterance = null; };
   window.speechSynthesis.speak(utterance);
 }
-sayat
 
 function detectLang(text) {
   if (/[әіңғүұқөһ]/i.test(text)) return 'kk-KZ';
