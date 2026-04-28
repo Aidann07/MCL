@@ -218,6 +218,8 @@ function speakText(btn, text) {
   window.speechSynthesis.speak(utterance);
 }
 
+
+
 function detectLang(text) {
   if (/[әіңғүұқөһ]/i.test(text)) return 'kk-KZ';
   if (/[а-яё]/i.test(text)) return 'ru-RU';

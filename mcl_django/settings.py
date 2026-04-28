@@ -66,6 +66,8 @@ TEMPLATES = [
 ]
 
 
+
+
 WSGI_APPLICATION = 'mcl_django.wsgi.application'
 
 DATABASES = {
